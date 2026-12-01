@@ -105,6 +105,13 @@ function initNavbar() {
     });
   });
 
+  // Automatically close mobile drawer when window expands past tablet breakpoint
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 991 && mobileDrawer && mobileDrawer.classList.contains("open")) {
+      closeDrawer();
+    }
+  }, { passive: true });
+
   // Active section indicator on scroll
   const sections = document.querySelectorAll("section[id]");
   window.addEventListener("scroll", () => {
@@ -518,37 +525,37 @@ window.openProjectModal = function(projectId) {
   if (!modalOverlay || !modalBody) return;
 
   modalBody.innerHTML = `
-    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+    <div class="project-modal-header">
       <div>
         <span class="section-badge"><span class="dot"></span> ${project.badge}</span>
-        <h3 style="font-size: 2rem; color: #fff; margin-top: 6px;">${project.title}</h3>
+        <h3 class="project-modal-title">${project.title}</h3>
       </div>
     </div>
 
-    <div style="height: 240px; background: ${project.imageGrad}; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; margin-bottom: 24px; border: 1px solid var(--border-subtle);">
-      <div style="text-align: center; color: #fff;">
-        <i class="fa-solid fa-laptop-code" style="font-size: 3rem; color: var(--accent-orange); margin-bottom: 12px; display: block;"></i>
-        <h4 style="font-size: 1.2rem;">${project.subtitle}</h4>
+    <div class="project-modal-preview" style="background: ${project.imageGrad};">
+      <div class="project-modal-preview-content">
+        <i class="fa-solid fa-laptop-code"></i>
+        <h4>${project.subtitle}</h4>
       </div>
     </div>
 
-    <div style="margin-bottom: 20px;">
-      <h5 style="font-size: 1.1rem; color: #fff; margin-bottom: 8px;">Project Overview</h5>
-      <p style="color: var(--text-secondary); line-height: 1.7;">${project.description}</p>
+    <div class="project-modal-section">
+      <h5>Project Overview</h5>
+      <p>${project.description}</p>
     </div>
 
-    <div style="margin-bottom: 24px;">
-      <h5 style="font-size: 1.1rem; color: #fff; margin-bottom: 12px;">Core Architecture & Tech Stack</h5>
-      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+    <div class="project-modal-section">
+      <h5>Core Architecture & Tech Stack</h5>
+      <div class="project-modal-tags">
         ${project.tags.map(t => `<span class="highlight-pill"><i class="fa-solid fa-code"></i> ${t}</span>`).join("")}
       </div>
     </div>
 
-    <div style="display: flex; gap: 16px; margin-top: 24px;">
-      <a href="${project.githubUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="flex: 1;">
+    <div class="project-modal-actions">
+      <a href="${project.githubUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
         <i class="fa-brands fa-github"></i> View Source Code
       </a>
-      <a href="${project.demoUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex: 1;">
+      <a href="${project.demoUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
         <i class="fa-solid fa-globe"></i> Launch Live Preview
       </a>
     </div>
@@ -691,21 +698,63 @@ function initContactForm() {
   }
 
   if (form) {
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const submitBtn = form.querySelector("button[type='submit']");
       const originalText = submitBtn.innerHTML;
 
-      // Simulate sending state
+      // Loading state
       submitBtn.disabled = true;
       submitBtn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Sending Message...`;
 
-      setTimeout(() => {
+      const formData = new FormData(form);
+
+      // Local backup so Keshav can inspect submissions anytime in browser DevTools
+      try {
+        const saved = JSON.parse(localStorage.getItem("portfolio_messages") || "[]");
+        saved.push({
+          timestamp: new Date().toLocaleString(),
+          name: formData.get("name") || "",
+          email: formData.get("email") || "",
+          topic: formData.get("topic") || "",
+          location_or_type: formData.get("location_or_type") || "",
+          message: formData.get("message") || ""
+        });
+        localStorage.setItem("portfolio_messages", JSON.stringify(saved));
+      } catch (err) {
+        console.warn("Could not save message to localStorage:", err);
+      }
+
+      const endpoint = form.action || "https://formspree.io/f/xaenrvzd";
+
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          body: formData,
+          headers: {
+            "Accept": "application/json"
+          }
+        });
+
+        if (response.ok) {
+          form.reset();
+          showToast("Thank you! Your message has been sent directly to Keshav's inbox.");
+        } else {
+          const data = await response.json().catch(() => null);
+          if (data && data.errors && data.errors.length) {
+            const errorMsg = data.errors.map(err => err.message).join(", ");
+            showToast(`Notice: ${errorMsg}`);
+          } else {
+            showToast("Your message was saved! If an issue persists, please email Keshavsaini1505@gmail.com directly.");
+          }
+        }
+      } catch (error) {
+        console.error("Formspree submission error:", error);
+        showToast("Your message was backed up locally! Feel free to email Keshavsaini1505@gmail.com directly.");
+      } finally {
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalText;
-        form.reset();
-        showToast("Thank you, Keshav! Your message has been sent successfully.");
-      }, 1200);
+      }
     });
   }
 }
@@ -750,3 +799,24 @@ function initScrollAnimations() {
 
   elements.forEach(el => observer.observe(el));
 }
+
+/* --------------------------------------------------------------------------
+   14. DEVELOPER UTILITIES & MESSAGE INSPECTOR
+   -------------------------------------------------------------------------- */
+// Safe alias in case user writes localstorage in lowercase
+if (typeof window !== "undefined" && !window.localstorage) {
+  window.localstorage = window.localStorage;
+}
+
+// Simple one-word command to view received messages in console
+window.getMessages = function() {
+  const raw = localStorage.getItem("portfolio_messages");
+  const msgs = JSON.parse(raw || "[]");
+  if (!msgs.length) {
+    console.log("%cNo messages submitted yet. Submit a test message through the form!", "color: #ff9f0a; font-size: 13px; font-weight: bold;");
+    return [];
+  }
+  console.log(`%c[Portfolio] Showing ${msgs.length} submitted message(s):`, "color: #10b981; font-size: 13px; font-weight: bold;");
+  console.table(msgs);
+  return msgs;
+};

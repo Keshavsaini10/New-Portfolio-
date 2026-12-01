@@ -20,7 +20,7 @@ const PORTFOLIO_DATA = {
   personal: {
     name: "Keshav Saini",
     shortName: "Keshav",
-    role: "Python Developer",
+    role: "Software Developer",
     secondaryRole: "Software Developer & Data Analyst",
     tagline: "Python Developer with hands-on experience in building web applications, implementing data structures & algorithms, and creating real-time solutions.",
     bio: "Python Developer with hands-on experience in building web applications and implementing data structures and algorithms. working with databases, and creating real-time applications using modern technologies. Strong problemsolving ability with practical project experience, seeking an entry-level software developer role.",

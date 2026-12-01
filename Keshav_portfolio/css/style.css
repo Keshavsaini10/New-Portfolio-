@@ -100,8 +100,8 @@ body::before {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   background: 
     radial-gradient(circle at 85% 15%, rgba(255, 94, 30, 0.16) 0%, transparent 45%),
     radial-gradient(circle at 10% 45%, rgba(255, 69, 0, 0.1) 0%, transparent 40%),
@@ -1170,7 +1170,7 @@ ul {
   border-radius: var(--radius-full);
   color: #fff;
   font-family: inherit;
-  font-size: 0.9rem;
+  font-size: 1rem;
   outline: none;
   transition: var(--transition-fast);
 }
@@ -1192,7 +1192,7 @@ ul {
 /* Skills Grid */
 .skills-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
   gap: 20px;
 }
 
@@ -1495,7 +1495,7 @@ ul {
 /* Projects Grid */
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
   gap: 32px;
 }
 
@@ -1704,7 +1704,7 @@ ul {
    -------------------------------------------------------------------------- */
 .services-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
   gap: 28px;
 }
 
@@ -1794,7 +1794,7 @@ ul {
    -------------------------------------------------------------------------- */
 .cert-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
   gap: 24px;
 }
 
@@ -2091,7 +2091,7 @@ ul {
   border-radius: var(--radius-md);
   color: #fff;
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: 1rem;
   outline: none;
   transition: var(--transition-fast);
 }
@@ -2250,6 +2250,161 @@ ul {
   background: var(--accent-orange);
   color: #fff;
   transform: rotate(90deg);
+}
+
+/* --------------------------------------------------------------------------
+   INTERACTIVE RESUME & PROJECT MODAL BASE CLASSES
+   -------------------------------------------------------------------------- */
+.resume-modal-container {
+  max-width: 860px;
+}
+
+.resume-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--accent-orange);
+  padding-bottom: 18px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.resume-header-info {
+  flex: 1;
+  min-width: 250px;
+}
+
+.resume-name {
+  font-size: 2.2rem;
+  color: #fff;
+  margin-bottom: 4px;
+  letter-spacing: -0.02em;
+}
+
+.resume-role {
+  color: var(--accent-orange);
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin-bottom: 6px;
+}
+
+.resume-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.resume-contact-links a {
+  color: #fff;
+  transition: color var(--transition-fast);
+}
+
+.resume-contact-links a:hover {
+  color: var(--accent-orange);
+}
+
+.resume-contact-sep {
+  color: var(--text-muted);
+}
+
+.resume-print-btn {
+  padding: 10px 22px;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.resume-edu-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.resume-edu-meta {
+  text-align: right;
+}
+
+/* Project Modal Layout */
+.project-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-right: 40px;
+}
+
+.project-modal-title {
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  color: #fff;
+  margin-top: 6px;
+}
+
+.project-modal-preview {
+  height: clamp(160px, 25vw, 240px);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.project-modal-preview-content {
+  text-align: center;
+  color: #fff;
+  padding: 16px;
+}
+
+.project-modal-preview-content i {
+  font-size: clamp(2rem, 5vw, 3rem);
+  color: var(--accent-orange);
+  margin-bottom: 12px;
+  display: block;
+}
+
+.project-modal-preview-content h4 {
+  font-size: clamp(1rem, 3vw, 1.2rem);
+}
+
+.project-modal-section {
+  margin-bottom: 20px;
+}
+
+.project-modal-section h5 {
+  font-size: 1.1rem;
+  color: #fff;
+  margin-bottom: 8px;
+}
+
+.project-modal-section p {
+  color: var(--text-secondary);
+  line-height: 1.7;
+  font-size: 0.95rem;
+}
+
+.project-modal-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.project-modal-actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+
+.project-modal-actions .btn {
+  flex: 1;
+  min-width: 180px;
 }
 
 /* Toast Notification */
